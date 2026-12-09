@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ashomeri</title>
+  <link rel="stylesheet" href="ewallet.css">
+</head>
+<body>
+  <div id="toasts" aria-live="polite"></div>
+
+  <main id="authScreen" class="auth" hidden>
+    <section class="card auth-card">
+      <div class="brand"><span class="logo-slot"></span><b>Ashomeri</b></div>
+      <p class="muted">Send, receive and manage your money.</p>
+      <div class="tabs">
+        <button class="tab active" data-form="login" type="button">Log in</button>
+        <button class="tab" data-form="register" type="button">Create account</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="username">
+        <label for="loginPass">Password</label>
+        <div class="pw"><input id="loginPass" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye="loginPass" aria-label="Show or hide password"></button></div>
+        <p class="err" id="loginErr"></p>
+        <button class="btn primary wide" type="submit">Log in</button>
+      </form>
+
+      <form id="registerForm" novalidate hidden>
+        <label for="regName">Full name</label>
+        <input id="regName" type="text" autocomplete="name">
+        <label for="regEmail">Email</label>
+        <input id="regEmail" type="email" autocomplete="email">
+        <label for="regPass">Password (at least 8 characters)</label>
+        <div class="pw"><input id="regPass" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="regPass" aria-label="Show or hide password"></button></div>
+        <label for="regConfirm">Confirm password</label>
+        <div class="pw"><input id="regConfirm" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye="regConfirm" aria-label="Show or hide password"></button></div>
+        <label for="regPin">Transaction PIN (4 to 6 digits)</label>
+        <input id="regPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+        <p class="err" id="regErr"></p>
+        <button class="btn primary wide" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="app" class="app" data-tab="home" hidden>
+    <header class="top">
+      <div class="brand"><span class="logo-slot"></span><b>Ashomeri</b></div>
+    </header>
+
+    <!-- LEFT: balance, actions, action panel -->
+    <div class="left">
+      <article class="balance">
+        <div class="bal-top"><span>Hello, <b id="helloName"></b></span><span class="badge-slot"></span></div>
+        <div class="bal-row">
+          <h1 id="balanceText"></h1>
+          <button class="eye" id="toggleBalance" aria-label="Show or hide balance"></button>
+        </div>
+        <p class="bal-id">Wallet ID <span id="walletIdText"></span></p>
+      </article>
+
+      <div class="card actions">
+        <button class="act" data-act="cashin"><span class="circ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Cash In</button>
+        <button class="act" data-act="send"><span class="circ"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span>Send</button>
+        <button class="act" data-act="cashout"><span class="circ"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.8"/></svg></span>Cash Out</button>
+        <button class="act" data-act="receive"><span class="circ"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg></span>Receive</button>
+        <button class="act" data-act="request"><span class="circ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/></svg></span>Request</button>
+        <button class="act" data-act="qr"><span class="circ"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4"/></svg></span>My QR</button>
+      </div>
+
+      <section class="card action-panel" aria-labelledby="actionTitle">
+        <h2 id="actionTitle"></h2>
+        <div id="actionBody"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT: money summary, tabbed content -->
+    <div class="right">
+      <div class="card summary" id="summary"></div>
+
+      <div class="card main-card">
+        <nav class="nav" aria-label="Main navigation">
+          <button data-tab="home" class="phone-only active"><i>⌂</i><span>Home</span></button>
+          <button data-tab="activity"><i>✦</i><span>Activity</span></button>
+          <button data-tab="discover"><i>❋</i><span>Discover</span></button>
+          <button data-tab="wallet"><i>◈</i><span>Wallet</span></button>
+          <button data-tab="profile"><i>♡</i><span>Profile</span></button>
+        </nav>
+
+        <section class="pane" id="pane-activity">
+          <div class="filters">
+            <input id="txSearch" type="search" placeholder="Search name, reference, date" aria-label="Search transactions">
+            <select id="txType" aria-label="Filter by type"><option value="">All types</option><option value="send">Send</option><option value="receive">Receive</option><option value="cashin">Cash In</option><option value="cashout">Cash Out</option><option value="request">Request</option><option value="refund">Refund</option></select>
+            <select id="txStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="successful">Successful</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="failed">Failed</option><option value="accepted">Accepted</option><option value="declined">Declined</option><option value="cancelled">Cancelled</option></select>
+          </div>
+          <div id="txList" class="tx-list"></div>
+        </section>
+
+        <section class="pane" id="pane-discover">
+          <div class="tile"><div><h3>Cash In</h3><p class="muted">Top up through bank, card or an outlet.</p></div><button class="btn primary" data-act="cashin">Add funds</button></div>
+          <div class="tile"><div><h3>Scan QR</h3><p class="muted">Upload a QR image to pay someone.</p></div><button class="btn primary" data-act="scan">Scan</button></div>
+          <div class="tile"><div><h3>Verification</h3><p class="muted">Raise your limits and lower your fees.</p></div><button class="btn primary" data-act="verify">View</button></div>
+        </section>
+
+        <section class="pane" id="pane-wallet">
+          <dl id="walletInfo" class="rows"></dl>
+          <div class="center"><div class="qrbox" id="qrInline"></div><br><button class="btn primary" data-act="copyinfo">Share payment info</button></div>
+        </section>
+
+        <section class="pane" id="pane-profile">
+          <form id="profileForm" novalidate>
+            <div class="avatar" id="avatar"></div>
+            <label for="pfName">Display name</label><input id="pfName" type="text">
+            <label for="pfMobile">Mobile number (optional)</label><input id="pfMobile" type="tel" placeholder="09xxxxxxxxx">
+            <label for="pfEmail">Email</label><input id="pfEmail" type="email" disabled>
+            <p class="err" id="pfErr"></p>
+            <button class="btn primary" type="submit">Save profile</button>
+          </form>
+          <hr>
+          <div class="row">
+            <button class="btn" data-act="verify" type="button">Verification</button>
+            <button class="btn" data-act="logout" type="button">Log out</button>
+            <button class="btn danger" data-act="delete" type="button">Delete account</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="modalClose" aria-label="Close">×</button>
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  
+  <!--Audio-->
+  <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+
+<button id="musicBtn" class="music" type="button" aria-label="Music on or off"></button>
+
+  <input id="logoFile" type="file" accept="image/*" hidden>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+  <script src="ewallet.js"></script>
+</body>
+</html>
